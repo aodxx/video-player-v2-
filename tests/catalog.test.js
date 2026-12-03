@@ -298,6 +298,23 @@ test('parses the porpine3344 source code and account label', () => {
   assert.equal(video?.views, 2566);
 });
 
+test('parses the Saemleem, phisanu69Libero, and akinolasekinat3 source labels', () => {
+  const videos = parseRawData([
+    'SA|2026-12-03 04:29|https://x.com/Saemleem/status/2128345866843168852|https://video.twimg.com/test-saemleem.mp4||10|4137|clip',
+    'PL|2026-12-03 04:29|https://x.com/phisanu69Libero/status/2128345866843168853|https://video.twimg.com/test-phisanu.mp4||20|200|clip',
+    'AK|2026-12-03 04:29|https://x.com/akinolasekinat3/status/2128345866843168854|https://video.twimg.com/test-akinolasekinat3.mp4||30|300|clip'
+  ].join('\n'));
+
+  assert.deepEqual(videos.map(({ source, sourceLabel }) => ({ source, sourceLabel })), [
+    { source: 'แซ่มแล่ม', sourceLabel: '@Saemleem' },
+    { source: 'ตัวอิสระ👅👅👅', sourceLabel: '@phisanu69Libero' },
+    { source: 'ไปกันใหญ่', sourceLabel: '@akinolasekinat3' }
+  ]);
+  assert.deepEqual(catalog.summarizeSources(videos).map(({ accountLabel }) => accountLabel), [
+    '@Saemleem', '@phisanu69Libero', '@akinolasekinat3'
+  ]);
+});
+
 test('parses the mariana20845787 source code and account label', () => {
   const [video] = parseRawData('AA|2026-11-17 09:56|https://x.com/mariana20845787/status/2122630027519176803|https://video.twimg.com/amplify_video/2122606843017191424/vid/avc1/1280x720/mUIWscdU8bZ6QT25.mp4?tag=14|https://pbs.twimg.com/amplify_video_thumb/2122606843017191424/img/yDx0_peWZipvsVQr.jpg|596|15698|sample clip');
   assert.equal(video?.source, 'ชอบแบบนี้');

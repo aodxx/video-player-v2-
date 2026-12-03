@@ -18,6 +18,9 @@ export const ACCOUNT_ARTWORK = Object.freeze({
   Kaled46164207: 'src/assets/accounts/kaled46164207.webp',
   Charles74943343: 'src/assets/accounts/charles74943343.webp',
   porpine3344: 'src/assets/accounts/porpine3344.webp',
+  'แซ่มแล่ม': 'src/assets/accounts/saemleem.webp',
+  'ตัวอิสระ👅👅👅': 'src/assets/accounts/phisanu69libero.webp',
+  'ไปกันใหญ่': 'src/assets/accounts/akinolasekinat3.webp',
   Songruhee23: 'src/assets/accounts/songruhee23-cover.webp',
   AmySchkade: 'src/assets/accounts/amyschkade-avatar.webp',
   GalaGGyp: 'src/assets/accounts/galaggyp.jpg',
@@ -36,6 +39,9 @@ export const ACCOUNT_ARTWORK = Object.freeze({
 export const ACCOUNT_AVATARS = Object.freeze({
   Songruhee23: 'src/assets/accounts/songruhee23-avatar.webp',
   AmySchkade: 'src/assets/accounts/amyschkade-avatar.webp',
+  'แซ่มแล่ม': 'src/assets/accounts/saemleem.webp',
+  'ตัวอิสระ👅👅👅': 'src/assets/accounts/phisanu69libero-avatar.webp',
+  'ไปกันใหญ่': 'src/assets/accounts/akinolasekinat3.webp',
   MJN96744: 'src/assets/accounts/mjn96744.jpg',
   Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg'
 });
