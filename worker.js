@@ -11,7 +11,13 @@ const json = (value, ttl = 0, status = 200) => new Response(JSON.stringify(value
 });
 const bad = (message, status = 400) => new Response(message, { status, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
 const tokenFor = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
-const resOf = url => { const match = /\/(\d+)x(\d+)\//.exec(url); return match ? +match[1] * +match[2] : 0; };
+const dimensionsOf = (url, width = 0, height = 0) => {
+  const match = /\/(\d+)x(\d+)\//.exec(url || '');
+  return { width: Number(width) || (match ? +match[1] : 0), height: Number(height) || (match ? +match[2] : 0) };
+};
+const pixelCount = variant => variant.width * variant.height;
+const compareVariants = (a, b) => (pixelCount(b) - pixelCount(a)) || (b.bitrate - a.bitrate);
+const mediaIdOf = url => (url.match(/\/(?:amplify_video|ext_tw_video)\/(\d+)\//) || [])[1] || '';
 
 async function viaSyndication(id) {
   const response = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${tokenFor(id)}`, {
@@ -21,8 +27,8 @@ async function viaSyndication(id) {
   const json = await response.json();
   const media = [...(json.mediaDetails || []), ...((json.quoted_tweet && json.quoted_tweet.mediaDetails) || [])];
   return media.map(item => ((item.video_info && item.video_info.variants) || [])
-    .filter(variant => variant.content_type === 'video/mp4' && typeof variant.url === 'string')
-    .map(variant => ({ url: variant.url, bitrate: variant.bitrate || 0 }))).filter(list => list.length);
+    .filter(variant => variant.content_type === 'video/mp4' && allowedVideoURL(variant.url))
+    .map(variant => ({ url: variant.url, bitrate: Number(variant.bitrate) || 0, ...dimensionsOf(variant.url) }))).filter(list => list.length);
 }
 async function viaFx(id) {
   const response = await fetch(`https://api.fxtwitter.com/status/${id}`, {
@@ -31,18 +37,32 @@ async function viaFx(id) {
   if (!response.ok) return [];
   const tweet = (await response.json()).tweet || {};
   const videos = [...((tweet.media && tweet.media.videos) || []), ...((tweet.quote && tweet.quote.media && tweet.quote.media.videos) || [])];
-  return videos.map(video => [{ url: video.url, bitrate: (video.height || 0) * 1000 }]).filter(list => list[0].url);
+  return videos.map(video => {
+    const url = video.url;
+    return [{ url, bitrate: Number(video.bitrate) || 0, ...dimensionsOf(url, video.width, video.height) }];
+  }).filter(list => allowedVideoURL(list[0].url));
 }
 async function findHQ(id, mediaId) {
   let lists = [];
   try { lists = await viaSyndication(id); } catch { /* try secondary provider */ }
   if (!lists.length) { try { lists = await viaFx(id); } catch { /* upstream unavailable */ } }
   if (!lists.length) return null;
-  const variants = (lists.find(list => mediaId && list.some(item => item.url.includes(mediaId))) || lists[0])
-    .slice().sort((a, b) => (resOf(b.url) - resOf(a.url)) || (b.bitrate - a.bitrate));
+  let matchingVariants;
+  if (mediaId) {
+    matchingVariants = lists.flat().filter(item => mediaIdOf(item.url) === mediaId);
+    if (!matchingVariants.length) return null;
+  } else {
+    const variants = lists.flat();
+    if (lists.length !== 1 || new Set(variants.map(item => mediaIdOf(item.url)).filter(Boolean)).size > 1) return null;
+    matchingVariants = variants;
+  }
+  const variants = matchingVariants.map(variant => ({
+    url: variant.url,
+    bitrate: Number(variant.bitrate) || 0,
+    ...dimensionsOf(variant.url, variant.width, variant.height)
+  })).sort(compareVariants);
   const best = variants[0];
-  const match = /\/(\d+)x(\d+)\//.exec(best.url);
-  return { url: best.url, width: match ? +match[1] : 0, height: match ? +match[2] : 0 };
+  return { ...best, variants };
 }
 function allowedVideoURL(value) {
   try {

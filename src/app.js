@@ -2,6 +2,8 @@ import { filterPlaylistItems, filterVideos, parseRawData, summarizeSources } fro
 import { getAccountArtwork, getAccountAvatar } from './account-art.js';
 import { countFavoritesForSource, isFavoriteForSource, loadFavoritesBySource, serializeFavoritesBySource, toggleFavoriteForSource } from './favorites.js';
 import { createPlayerHistoryController } from './player-history.js';
+import { shouldIgnorePlayerShortcut } from './keyboard.js';
+import { applyHQWhenReady, getHQCacheKey, selectHighestResolutionVariant } from './hq.js';
 
 /* ถ้าเปิดจาก GitHub Pages แล้ววิดีโอยัง 403 ให้ตั้งค่า เช่น
    const PROXY_PREFIX = 'https://your-worker.workers.dev/?url=';  */
@@ -59,13 +61,13 @@ function syncFavoriteControls(){
 }
 function toggleFavorite(d){
   if(!d) return;
-  toggleFavoriteForSource(favoritesBySource, d.source, d.postUrl);
+  toggleFavoriteForSource(favoritesBySource, d);
   saveFavoritesBySource();
   syncFavoriteControls();
   if(favoriteOnly) render();
   else document.querySelectorAll('.card').forEach(card=>{
     const video=currentList[+card.dataset.i];
-    if(video && video.source === d.source && video.postUrl === d.postUrl){
+    if(video && video.source === d.source && video.videoUrl === d.videoUrl){
       const button=card.querySelector('.favorite-btn');
       if(button){ const saved=isFavorite(video); button.classList.toggle('is-favorite',saved); button.textContent=saved?'★':'☆'; button.setAttribute('aria-label',saved?'นำออกจากรายการโปรด':'เพิ่มในรายการโปรด'); button.setAttribute('aria-pressed',String(saved)); }
     }
@@ -80,18 +82,21 @@ function buildVideoUrl(u){return !u?'':(PROXY_PREFIX?PROXY_PREFIX+encodeURICompo
 
 /* ---------- หาลิงก์ความละเอียดสูงสุด (ต้องตั้ง PROXY_PREFIX ก่อน) ---------- */
 const HQ_BASE = PROXY_PREFIX ? PROXY_PREFIX.split('?')[0] : '';
-const hqCache = new Map();   // post_url -> Promise<{url,width,height}|null>
+const hqCache = new Map();   // post + media identity -> Promise<{url,width,height}|null>
 function resolveHQ(d){
   if(!HQ_BASE) return Promise.resolve(null);
-  if(hqCache.has(d.postUrl)) return hqCache.get(d.postUrl);
+  const cacheKey = getHQCacheKey(d);
+  if(hqCache.has(cacheKey)) return hqCache.get(cacheKey);
   const id = (d.postUrl.match(/status\/(\d+)/)||[])[1];
   const mid = (d.videoUrl.match(/(?:amplify_video|ext_tw_video)\/(\d+)\//)||[])[1] || '';
-  const p = !id ? Promise.resolve(null) :
-    fetch(`${HQ_BASE}?hq=${id}&m=${mid}`).then(r=>r.json()).then(j=>j.url?j:null).catch(()=>null);
-  hqCache.set(d.postUrl, p);
+  const p = !id || !mid ? Promise.resolve(null) :
+    fetch(`${HQ_BASE}?hq=${id}&m=${mid}`).then(r=>r.ok?r.json():null).then(j=>{
+      if(!j) return null;
+      return selectHighestResolutionVariant(j,d.videoUrl);
+    }).catch(()=>null);
+  hqCache.set(cacheKey, p);
   return p;
 }
-const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 let bufferWatchdog=0;
 function showBufferStatus(message='กำลังโหลดวิดีโอ…'){
   bufferStatus.textContent=message;
@@ -260,7 +265,7 @@ function render(){
       ? `<img src="${d.thumbnailUrl}" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
       : '🎬';
     const cls = ({ SoMay:'src-so', Rewaida:'src-rw', 'Rabbit Rayong':'src-cx', Subhash:'src-su', Lietongheng:'src-lt', NNNKII88:'src-nk', Ginan:'src-gn', 'Ana Lopez':'src-al', Lxrvip1:'src-lx', Songruhee23:'src-sr', AmySchkade:'src-am' })[d.source] || '';
-    return `<div class="card ${i===currentIdx?'playing':''}" data-i="${i}">
+    return `<div class="card ${i===currentIdx?'playing':''}" data-i="${i}" role="button" tabindex="0">
       <div class="thumb">${thumb}<button class="favorite-btn ${isFavorite(d)?'is-favorite':''}" type="button" aria-label="${isFavorite(d)?'นำออกจากรายการโปรด':'เพิ่มในรายการโปรด'}" aria-pressed="${isFavorite(d)}">${isFavorite(d)?'★':'☆'}</button></div>
       <div class="info">
         <div><span class="badge ${cls}">${d.sourceLabel}</span>
@@ -274,7 +279,8 @@ function render(){
     $('loadMore').onclick = () => { visibleCardLimit += 300; render(); };
   }
   grid.querySelectorAll('.card').forEach(el=>{
-    el.onclick=()=>openAt(+el.dataset.i,true);
+    el.onclick=event=>{ if(!event.target.closest('button')) openAt(+el.dataset.i,true); };
+    el.onkeydown=event=>{ if(event.target===el&&(event.key==='Enter'||event.key===' ')){ event.preventDefault(); openAt(+el.dataset.i,true); } };
     el.querySelector('.favorite-btn').onclick=e=>{ e.stopPropagation(); toggleFavorite(currentList[+el.dataset.i]); };
   });
   syncFavoriteControls();
@@ -284,16 +290,20 @@ function render(){
 function renderPlaylist(){
   const items = filterPlaylistItems(currentList, playlistSearchEl.value);
   plList.innerHTML = items.length ? items.map(({video:d,index:i})=>`
-    <div class="pl-item ${i===currentIdx?'active':''}" data-i="${i}">
+    <div class="pl-item ${i===currentIdx?'active':''}" data-i="${i}" role="button" tabindex="0">
       <span class="num">${i+1}.</span>
       <span>${fmtDur(d.durationSeconds)} · 👁${fmtViews(d.views)} · ${d.sourceLabel}</span>
     </div>`).join('') : '<div class="loading">ไม่พบรายการใน Playlist</div>';
-  plList.querySelectorAll('.pl-item').forEach(el=>{ el.onclick=()=>{
-    openAt(+el.dataset.i,true);
+  plList.querySelectorAll('.pl-item').forEach(el=>{
+    const activate=()=>{ openAt(+el.dataset.i,true);
     playlist.classList.remove('mobile-open');
     togglePlaylistButton.setAttribute('aria-expanded','false');
-  }; });
+    };
+    el.onclick=activate;
+    el.onkeydown=event=>{ if(event.target===el&&(event.key==='Enter'||event.key===' ')){ event.preventDefault(); activate(); } };
+  });
 }
+
 
 function updateActive(){
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('playing',+c.dataset.i===currentIdx));
@@ -319,7 +329,10 @@ function syncFullscreenButton(){
 async function enterFS(){
   if(appDisplayMode || fullscreenPending || fsEl()) return;
   const f = modal.requestFullscreen||modal.webkitRequestFullscreen;
-  if(!f) return;
+  if(!f){
+    if(typeof player.webkitEnterFullscreen==='function'){ try{ player.webkitEnterFullscreen(); }catch(e){ console.warn('เปิดเต็มจอบน iOS ไม่ได้',e); } }
+    return;
+  }
   fullscreenPending=true; syncFullscreenButton();
   try{await f.call(modal);}catch(e){console.warn('เปิดเต็มจอไม่ได้',e);}
   finally{fullscreenPending=false;syncFullscreenButton();}
@@ -379,8 +392,8 @@ function openAt(i,fromUser,fromHistory=false){
   const mode = qualityEl.value;
   startPlay(d.videoUrl);
   if(mode!=='original' && HQ_BASE){
-    withTimeout(resolveHQ(d),2500).then(h=>{
-      if(token!==openToken || !shouldUseResolvedHQ(mode,h,d.videoUrl)) return;
+    applyHQWhenReady(resolveHQ(d),()=>token===openToken,h=>{
+      if(!shouldUseResolvedHQ(mode,h,d.videoUrl)) return;
       const position=Number.isFinite(player.currentTime)?player.currentTime:0;
       const shouldResume=!player.paused&&!player.ended;
       d._usingHQ=true; d._hqUrl=h.url; d._res=h.height?h.height+'p':resolutionLabel(h.url);
@@ -416,17 +429,15 @@ function applyQualityMode(){
   const shouldResume=()=>!player.paused;
   const mode=qualityEl.value;
   clearBufferStatus(); errorBox.classList.remove('active');
-  d._usingHQ=false; d._hqUrl=''; d._res=''; d._hqFailed=false; d._stallRetries=0; d._networkRetries=0;
   const useOriginal=()=>{
     if(token!==openToken) return;
-    d._usingHQ=false; d._hqUrl=''; d._res=resolutionLabel(d.videoUrl);
+    d._usingHQ=false; d._hqUrl=''; d._res=resolutionLabel(d.videoUrl); d._hqFailed=false; d._stallRetries=0; d._networkRetries=0;
     updateDetails(d); reloadPlayerAt(d.videoUrl,playbackPosition(),token,shouldResume());
   };
   if(mode==='original' || !HQ_BASE){useOriginal();return;}
-  showBufferStatus('กำลังเปลี่ยนคุณภาพวิดีโอ…');
-  withTimeout(resolveHQ(d),2500).then(h=>{
-    if(token!==openToken) return;
+  applyHQWhenReady(resolveHQ(d),()=>token===openToken,h=>{
     if(h && (mode==='max' || pixels(h.url)>pixels(d.videoUrl))){
+      d._hqFailed=false; d._stallRetries=0; d._networkRetries=0;
       d._usingHQ=true; d._hqUrl=h.url; d._res=h.height?h.height+'p':resolutionLabel(h.url);
       updateDetails(d); reloadPlayerAt(h.url,playbackPosition(),token,shouldResume());
     } else useOriginal();
@@ -509,7 +520,7 @@ stage.addEventListener('touchend',e=>{
 
 /* คีย์บอร์ด */
 document.addEventListener('keydown',e=>{
-  if(!modal.classList.contains('active')) return;
+  if(!modal.classList.contains('active') || shouldIgnorePlayerShortcut(e.target)) return;
   if(e.key==='Escape' && !fsEl()) closeModal();
   else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();nextVideo();}
   else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();prevVideo();}

@@ -13,6 +13,72 @@ test('parses pipe-delimited rows and preserves text containing pipes', () => {
   assert.equal(video.views, 42);
 });
 
+test('parses the MJN96744 source code and account label', () => {
+  const [video] = parseRawData('MJ|2026-11-23 09:00|https://x.com/MJN96744/status/2124790184650961276|https://video.twimg.com/amplify_video/2124782800838754304/vid/avc1/360x638/a81TNu09SpsGlfs7.mp4?tag=14|https://pbs.twimg.com/amplify_video_thumb/2124782800838754304/img/2IHsyWJCoeG1KqOP.jpg|106|38507|sample clip');
+  assert.equal(video?.source, 'MJN96744');
+  assert.equal(video?.sourceLabel, '@MJN96744');
+  assert.equal(video?.postUrl, 'https://x.com/MJN96744/status/2124790184650961276');
+  assert.equal(video?.durationSeconds, 106);
+  assert.equal(video?.views, 38507);
+});
+
+test('parses the Yxdkamkhun source code and account label', () => {
+  const [video] = parseRawData('YX|2026-11-25 15:18|https://x.com/Yxdkamkhun/status/2125610155442335793|https://video.twimg.com/amplify_video/2069026743168692224/vid/avc1/608x1080/e4H-DFo88DnoKzQg.mp4?tag=28|https://pbs.twimg.com/amplify_video_thumb/2069026743168692224/img/d-qy6r97P810AT0o.jpg|328|1378|ALPHAONE');
+  assert.equal(video?.source, 'Yxdkamkhun');
+  assert.equal(video?.sourceLabel, '@Yxdkamkhun');
+  assert.equal(video?.durationSeconds, 328);
+  assert.equal(video?.views, 1378);
+  assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@Yxdkamkhun');
+});
+
+test('parses the ThaiOnlySejz source code and account label', () => {
+  const [video] = parseRawData('TS|2026-11-27 17:00|https://x.com/ThaiOnlySejz/status/2126357851220414711|https://video.twimg.com/amplify_video/1973032739290202112/vid/avc1/712x1280/oWc0RWj2cQHOXfU7.mp4?tag=21|https://pbs.twimg.com/amplify_video_thumb/1973032739290202112/img/6N-HXDAD0B4OVOJ2.jpg|1736|3064|sample clip');
+  assert.equal(video?.source, 'ThaiOnlySejz');
+  assert.equal(video?.sourceLabel, '@ThaiOnlySejz');
+  assert.equal(video?.postUrl, 'https://x.com/ThaiOnlySejz/status/2126357851220414711');
+  assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@ThaiOnlySejz');
+});
+
+test('parses the Jimwhan01 source code and account label', () => {
+  const [video] = parseRawData('JI|2026-11-24 11:19|https://x.com/Jimwhan01/status/2125187549635490098|https://video.twimg.com/amplify_video/2125090047963893760/vid/avc1/478x852/EiZWY2C1POHCtrxw.mp4?tag=29|https://pbs.twimg.com/amplify_video_thumb/2125090047963893760/img/9e3XtuPECMYl5L1O.jpg|1377|4377|sample clip');
+  assert.equal(video?.source, 'Jimwhan01');
+  assert.equal(video?.sourceLabel, '@Jimwhan01');
+  assert.equal(video?.postUrl, 'https://x.com/Jimwhan01/status/2125187549635490098');
+});
+
+test('parses the LuangKhoNom source code and account label', () => {
+  const [video] = parseRawData('LK|2026-11-24 15:07|https://x.com/LuangKhoNom/status/2125244935645605962|https://video.twimg.com/amplify_video/2124873856053895169/vid/avc1/1280x720/ws3IdOFqwcQ_rept.mp4?tag=29|https://pbs.twimg.com/amplify_video_thumb/2124873856053895169/img/y-rg4JJFR1-3GpVl.jpg|2304|20633|sample clip');
+  assert.equal(video?.source, 'LuangKhoNom');
+  assert.equal(video?.sourceLabel, '@LuangKhoNom');
+  assert.equal(video?.postUrl, 'https://x.com/LuangKhoNom/status/2125244935645605962');
+});
+
+test('parses the MdSarfa54717106 source code and account label', () => {
+  const [video] = parseRawData('MS|2026-11-22 00:13|https://x.com/MdSarfa54717106/status/2124189513195073623|https://video.twimg.com/amplify_video/1989308362971037696/vid/avc1/852x480/i_98--SwPleqjobW.mp4?tag=21|https://pbs.twimg.com/amplify_video_thumb/1989308362971037696/img/md1Eiv8G77mMbrCJ.jpg|1814|26730|');
+  assert.equal(video?.source, 'MdSarfa54717106');
+  assert.equal(video?.sourceLabel, '@MdSarfa54717106');
+  assert.equal(video?.postUrl.startsWith('https://x.com/MdSarfa54717106/status/'), true);
+  assert.ok(video?.durationSeconds > 0);
+});
+
+test('parses the fayeol11 source code and account label', () => {
+  const [video] = parseRawData('FY|2026-11-24 15:31|https://x.com/fayeol11/status/2125250908414238965|https://video.twimg.com/amplify_video/2125250738339381249/vid/avc1/394x720/vAc5_qqby1n9Va4P.mp4?tag=14|https://pbs.twimg.com/amplify_video_thumb/2125250738339381249/img/t3ZtHeirqIaxkrFg.jpg|395|5112|sample clip');
+  assert.equal(video?.source, 'fayeol11');
+  assert.equal(video?.sourceLabel, '@fayeol11');
+  assert.equal(video?.postUrl, 'https://x.com/fayeol11/status/2125250908414238965');
+  assert.equal(video?.durationSeconds, 395);
+  assert.equal(video?.views, 5112);
+});
+
+test('parses the Cudphakyes source code and account label, including repost post links', () => {
+  const [video] = parseRawData('CY|2026-11-27 09:06|https://x.com/Cudphakyes/status/2126241236176748977|https://video.twimg.com/amplify_video/2112803569409945600/vid/avc1/720x1280/VU9hf_Wuziuq4DNA.mp4?tag=29|https://pbs.twimg.com/amplify_video_thumb/2112803569409945600/img/4hU-lpCwzx4mER8c.jpg|139|7020|reposted clip');
+  assert.equal(video?.source, 'Cudphakyes');
+  assert.equal(video?.sourceLabel, '@Cudphakyes');
+  assert.equal(video?.postUrl, 'https://x.com/Cudphakyes/status/2126241236176748977');
+  assert.equal(video?.durationSeconds, 139);
+  assert.equal(video?.views, 7020);
+});
+
 test('parses the Rabbit Rayong source code from imported catalogue rows', () => {
   const [video] = parseRawData('CX|2026-11-11 13:39|https://x.com/CxllmeB64/status/2120511724931719298|https://video.twimg.com/amplify_video/2120510632365854720/vid/avc1/480x270/hcTEFT1RhwLiYY2H.mp4?tag=29||119|23768|');
   assert.equal(video?.source, 'Rabbit Rayong');
@@ -78,6 +144,20 @@ test('duplicate validation keys videos by media URL, not post URL', () => {
   ].join('\n');
   const duplicates = catalog.findDuplicateVideoUrls(parseRawData(raw));
   assert.deepEqual(duplicates, ['https://video.twimg.com/a.mp4']);
+});
+
+test('allows duplicate video URLs only for explicitly exempted sources', () => {
+  const raw = [
+    'VH|2026-11-06|https://x.com/vhcosmetic/status/111|https://video.twimg.com/repeated.mp4||23|42|',
+    'VH|2026-11-06|https://x.com/vhcosmetic/status/222|https://video.twimg.com/repeated.mp4||23|42|',
+    'SO|2026-11-06|https://x.com/a/status/333|https://video.twimg.com/checked.mp4||23|42|',
+    'SO|2026-11-06|https://x.com/b/status/444|https://video.twimg.com/checked.mp4||23|42|'
+  ].join('\n');
+  const videos = parseRawData(raw);
+
+  assert.deepEqual(catalog.findDuplicateVideoUrls(videos, { allowDuplicateSources: ['Vhcosmetic'] }), [
+    'https://video.twimg.com/checked.mp4'
+  ]);
 });
 
 test('rejects malformed rows and non-HTTPS media URLs', () => {
@@ -218,6 +298,23 @@ test('parses the porpine3344 source code and account label', () => {
   assert.equal(video?.views, 2566);
 });
 
+test('parses the Saemleem, phisanu69Libero, and akinolasekinat3 source labels', () => {
+  const videos = parseRawData([
+    'SA|2026-12-03 04:29|https://x.com/Saemleem/status/2128345866843168852|https://video.twimg.com/test-saemleem.mp4||10|4137|clip',
+    'PL|2026-12-03 04:29|https://x.com/phisanu69Libero/status/2128345866843168853|https://video.twimg.com/test-phisanu.mp4||20|200|clip',
+    'AK|2026-12-03 04:29|https://x.com/akinolasekinat3/status/2128345866843168854|https://video.twimg.com/test-akinolasekinat3.mp4||30|300|clip'
+  ].join('\n'));
+
+  assert.deepEqual(videos.map(({ source, sourceLabel }) => ({ source, sourceLabel })), [
+    { source: 'แซ่มแล่ม', sourceLabel: '@Saemleem' },
+    { source: 'ตัวอิสระ👅👅👅', sourceLabel: '@phisanu69Libero' },
+    { source: 'ไปกันใหญ่', sourceLabel: '@akinolasekinat3' }
+  ]);
+  assert.deepEqual(catalog.summarizeSources(videos).map(({ accountLabel }) => accountLabel), [
+    '@Saemleem', '@phisanu69Libero', '@akinolasekinat3'
+  ]);
+});
+
 test('parses the mariana20845787 source code and account label', () => {
   const [video] = parseRawData('AA|2026-11-17 09:56|https://x.com/mariana20845787/status/2122630027519176803|https://video.twimg.com/amplify_video/2122606843017191424/vid/avc1/1280x720/mUIWscdU8bZ6QT25.mp4?tag=14|https://pbs.twimg.com/amplify_video_thumb/2122606843017191424/img/yDx0_peWZipvsVQr.jpg|596|15698|sample clip');
   assert.equal(video?.source, 'ชอบแบบนี้');
@@ -282,6 +379,15 @@ test('parses the Gamemint4210 source code and account label with blank text', ()
   assert.equal(video?.postedAt, '2026-11-22 14:58');
   assert.equal(video?.text, '');
   assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@Gamemint4210');
+});
+
+test('parses the vhcosmetic source code, account label, and pipe-delimited timeline text', () => {
+  const [video] = parseRawData('VH|2026-11-22 20:07|https://x.com/vhcosmetic/status/2124595726168756588|https://video.twimg.com/amplify_video/2124094393523306496/vid/avc1/720x1280/bleZbicVZTTHsJYk.mp4?tag=29|https://pbs.twimg.com/amplify_video_thumb/2124094393523306496/img/jM4Qu5U3EuIfvkYg.jpg|324|11803|timeline clip|with a pipe');
+  assert.equal(video?.source, 'Vhcosmetic');
+  assert.equal(video?.sourceLabel, '@vhcosmetic');
+  assert.equal(video?.views, 11803);
+  assert.equal(video?.text, 'timeline clip|with a pipe');
+  assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@vhcosmetic');
 });
 
 test('summarizes each account once with its label and video count', () => {

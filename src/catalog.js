@@ -19,6 +19,9 @@ const SOURCES = Object.freeze({
   KA: ['Kaled46164207', '@Kaled46164207'],
   CH: ['Charles74943343', '@Charles74943343'],
   PP: ['porpine3344', '@porpine3344'],
+  SA: ['แซ่มแล่ม', '@Saemleem'],
+  PL: ['ตัวอิสระ👅👅👅', '@phisanu69Libero'],
+  AK: ['ไปกันใหญ่', '@akinolasekinat3'],
   GG: ['GalaGGyp', '@GalaGGyp'],
   YY: ['Yesyesn2m7', '@Yesyesn2m7'],
   SR: ['Songruhee23', '@Songruhee23'],
@@ -28,7 +31,16 @@ const SOURCES = Object.freeze({
   MN: ['Mnnnnnnnnnn20', '@Mnnnnnnnnnn20'],
   YM: ['Yes‼️ไม่เลือกหน้า', '@yes_mailueK'],
   GM: ['Gamemint4210', '@Gamemint4210'],
-  XI: ['X Import', 'X Import']
+  XI: ['X Import', 'X Import'],
+  VH: ['Vhcosmetic', '@vhcosmetic'],
+  MJ: ['MJN96744', '@MJN96744'],
+  JI: ['Jimwhan01', '@Jimwhan01'],
+  LK: ['LuangKhoNom', '@LuangKhoNom'],
+  FY: ['fayeol11', '@fayeol11'],
+  MS: ['MdSarfa54717106', '@MdSarfa54717106'],
+  CY: ['Cudphakyes', '@Cudphakyes'],
+  YX: ['Yxdkamkhun', '@Yxdkamkhun'],
+  TS: ['ThaiOnlySejz', '@ThaiOnlySejz']
 });
 
 const ACCOUNT_LABELS = Object.freeze({
@@ -45,6 +57,9 @@ const ACCOUNT_LABELS = Object.freeze({
   Kaled46164207: '@Kaled46164207',
   Charles74943343: '@Charles74943343',
   porpine3344: '@porpine3344',
+  'แซ่มแล่ม': '@Saemleem',
+  'ตัวอิสระ👅👅👅': '@phisanu69Libero',
+  'ไปกันใหญ่': '@akinolasekinat3',
   GalaGGyp: '@GalaGGyp',
   Yesyesn2m7: '@Yesyesn2m7',
   Goodwork56: '@goodwork56',
@@ -52,7 +67,16 @@ const ACCOUNT_LABELS = Object.freeze({
   Thephphraceaca: '@Thephphraceaca',
   Mnnnnnnnnnn20: '@Mnnnnnnnnnn20',
   'Yes‼️ไม่เลือกหน้า': '@yes_mailueK',
-  'X Import': 'Imported X videos'
+  'X Import': 'Imported X videos',
+  Vhcosmetic: '@vhcosmetic',
+  MJN96744: '@MJN96744',
+  Jimwhan01: '@Jimwhan01',
+  LuangKhoNom: '@LuangKhoNom',
+  fayeol11: '@fayeol11',
+  MdSarfa54717106: '@MdSarfa54717106',
+  Cudphakyes: '@Cudphakyes',
+  Yxdkamkhun: '@Yxdkamkhun',
+  ThaiOnlySejz: '@ThaiOnlySejz'
 });
 
 function isHttpsHost(value, host) {
@@ -103,10 +127,12 @@ function validPostedAt(value) {
     && Number(minute) < 60;
 }
 
-export function findDuplicateVideoUrls(videos) {
+export function findDuplicateVideoUrls(videos, { allowDuplicateSources = [] } = {}) {
   const seen = new Set();
   const duplicates = new Set();
+  const allowedSources = new Set(allowDuplicateSources);
   for (const video of videos) {
+    if (allowedSources.has(video.source)) continue;
     if (seen.has(video.videoUrl)) duplicates.add(video.videoUrl);
     seen.add(video.videoUrl);
   }
@@ -139,7 +165,7 @@ export function filterVideos(videos, { source = 'all', query = '', favorites = n
   const needle = String(query).trim().toLocaleLowerCase();
   return videos.filter((video) => {
     if (source !== 'all' && video.source !== source) return false;
-    if (favorites && !favorites.has(video.postUrl)) return false;
+    if (favorites && !favorites.has(video.videoUrl) && !favorites.has(video.postUrl)) return false;
     if (!needle) return true;
     return `${video.text} ${video.postedAt}`.toLocaleLowerCase().includes(needle);
   });

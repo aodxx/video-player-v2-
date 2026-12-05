@@ -2,6 +2,35 @@
 
 ## [Unreleased]
 
+### Added
+- Added the @ThaiOnlySejz source filter and 77 new unique MP4 URLs with verified X post links, thumbnails, timestamps, durations, view counts, and post text; reposts are included.
+- Added the @Saemleem, @phisanu69Libero, and @akinolasekinat3 source filters and 366 new unique MP4 URLs with verified X post links, thumbnails, timestamps, durations, view counts, and post text; reposts are included.
+
+### Fixed
+- Prevented the HQ resolver and player cache from selecting or reusing a different clip when a post contains multiple videos or the requested media ID does not match.
+
+### Notes
+- The approved Apify run reported 637 billable results and 609 video-post dataset entries (536 reposts and 73 original posts). The dataset contained 505 unique MP4 URLs; 428 already existed and 104 repeated media appearances were deduplicated, leaving 77 new URLs (66 repost entries and 11 original posts). The run cost was $0.09555 at $0.00015 per billable result. Returned posts covered 2026-10-20 19:14 UTC through 2026-11-27 17:00 UTC.
+- The approved replacement scrape returned 840 timeline posts (188 @Saemleem, 202 @phisanu69Libero, and 450 @akinolasekinat3; 516 posts were reposts). There were 549 unique post-level MP4 candidates after nested-media deduplication; 99 URLs already existed and 83 more repeated across posts, leaving 367 new URLs (315 from reposts and 52 from original posts). One MP4 and all alternate MP4 renditions returned HTTP 403, so that unavailable URL was excluded and 366 rows remain (314 repost entries and 52 original posts). The replacement run cost $0.126. Including the earlier 784-result run whose dataset became unavailable ($0.1176), total estimated spend for this task is $0.2436 at $0.00015 per result, below the $0.45 cap.
+
+## [2.15.0] - 2026-11-27
+
+### Added
+- Added the @Cudphakyes source filter and 271 new unique MP4 URLs with verified post links, thumbnails, timestamps, durations, view counts, and post text; reposts are included.
+- Of the 271 added clips, 128 are from reposted timeline entries and 143 from original posts.
+- Added the account's profile artwork.
+
+### Notes
+- The approved XQuik scrape returned 1,520 timeline entries (1,183 reposts and 336 original posts, plus one profile record). All 1,519 video posts had valid MP4 and thumbnail metadata. 954 URLs already existed in the catalogue, 291 duplicates occurred within the scrape, and 3 additional URLs overlapped open PR #43; 271 unique URLs were added.
+
+## [2.14.0] - 2026-11-25
+
+### Added
+- Added the @MdSarfa54717106 source filter and 37 new unique video URLs with verified post links, MP4 renditions, thumbnails, dates, durations, and view counts.
+
+### Notes
+- The approved scrape returned 662 timeline posts (80 original posts and 582 reposts) from the requested account. The result contained 664 media entries; repeated media URLs and 522 URLs already present in the catalogue were excluded. 37 new unique URLs were added. Profile artwork and post caption text were not imported.
+
 ## [2.13.0] - 2026-11-23
 
 ### Added
