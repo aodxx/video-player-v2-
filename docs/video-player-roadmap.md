@@ -1,6 +1,6 @@
 # Roadmap ปรับปรุงระบบเล่นวิดีโอและคุณภาพภาพ
 
-สถานะเอกสาร: **ข้อ 1 เขียนโค้ดและผ่าน local tests แล้ว; กำลังเตรียม PR แยก — ข้อ 2 ยังไม่เริ่ม**  
+สถานะเอกสาร: **ข้อ 1 เปิด PR #49 และ local tests ผ่าน; รอ CI/review — ข้อ 2 ยังไม่เริ่ม**
 วันที่จัดทำ: 2026-12-06  
 ขอบเขต: Web player, HQ resolver, Cloudflare Worker streaming proxy, accessibility และการทดสอบ playback
 
@@ -35,6 +35,8 @@
 - ตรวจ race ระหว่างเปิดคลิป/สลับคลิป/เปลี่ยน quality ว่าผล lookup เก่าจะไม่ทับคลิปปัจจุบัน
 
 **เกณฑ์รับงาน:** tests แสดง RED ก่อนแก้และ GREEN หลังแก้; mismatched media ID ไม่ทำให้ URL เปลี่ยน; lookup ของสองคลิปใน post เดียวกันไม่ปะปน; mode Original ไม่เรียก HQ; `npm run check` และ CI ผ่าน
+
+**Implementation PR:** [#49 — match HQ variants to the requested clip](https://github.com/aodxx/video-player-v2-/pull/49)
 
 **ไม่รวม:** เปลี่ยนการเลือก bitrate/resolution หรือดึงข้อมูลจากบัญชี X เพิ่ม
 
