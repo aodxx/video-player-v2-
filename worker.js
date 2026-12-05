@@ -12,6 +12,7 @@ const json = (value, ttl = 0, status = 200) => new Response(JSON.stringify(value
 const bad = (message, status = 400) => new Response(message, { status, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
 const tokenFor = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
 const resOf = url => { const match = /\/(\d+)x(\d+)\//.exec(url); return match ? +match[1] * +match[2] : 0; };
+const mediaIdOf = url => (url.match(/\/(?:amplify_video|ext_tw_video)\/(\d+)\//) || [])[1] || '';
 
 async function viaSyndication(id) {
   const response = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${tokenFor(id)}`, {
@@ -38,8 +39,15 @@ async function findHQ(id, mediaId) {
   try { lists = await viaSyndication(id); } catch { /* try secondary provider */ }
   if (!lists.length) { try { lists = await viaFx(id); } catch { /* upstream unavailable */ } }
   if (!lists.length) return null;
-  const variants = (lists.find(list => mediaId && list.some(item => item.url.includes(mediaId))) || lists[0])
-    .slice().sort((a, b) => (b.bitrate - a.bitrate) || (resOf(b.url) - resOf(a.url)));
+  let matchingList;
+  if (mediaId) {
+    matchingList = lists.find(list => list.some(item => mediaIdOf(item.url) === mediaId));
+    if (!matchingList) return null;
+  } else {
+    if (lists.length !== 1) return null;
+    [matchingList] = lists;
+  }
+  const variants = matchingList.slice().sort((a, b) => (b.bitrate - a.bitrate) || (resOf(b.url) - resOf(a.url)));
   const best = variants[0];
   const match = /\/(\d+)x(\d+)\//.exec(best.url);
   return { url: best.url, width: match ? +match[1] : 0, height: match ? +match[2] : 0 };

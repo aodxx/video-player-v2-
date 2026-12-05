@@ -3,6 +3,7 @@ import { getAccountArtwork, getAccountAvatar } from './account-art.js';
 import { countFavoritesForSource, isFavoriteForSource, loadFavoritesBySource, serializeFavoritesBySource, toggleFavoriteForSource } from './favorites.js';
 import { createPlayerHistoryController } from './player-history.js';
 import { shouldIgnorePlayerShortcut } from './keyboard.js';
+import { getHQCacheKey, isHQMediaMatch } from './hq.js';
 
 /* ถ้าเปิดจาก GitHub Pages แล้ววิดีโอยัง 403 ให้ตั้งค่า เช่น
    const PROXY_PREFIX = 'https://your-worker.workers.dev/?url=';  */
@@ -81,15 +82,19 @@ function buildVideoUrl(u){return !u?'':(PROXY_PREFIX?PROXY_PREFIX+encodeURICompo
 
 /* ---------- หาลิงก์ความละเอียดสูงสุด (ต้องตั้ง PROXY_PREFIX ก่อน) ---------- */
 const HQ_BASE = PROXY_PREFIX ? PROXY_PREFIX.split('?')[0] : '';
-const hqCache = new Map();   // post_url -> Promise<{url,width,height}|null>
+const hqCache = new Map();   // post + media identity -> Promise<{url,width,height}|null>
 function resolveHQ(d){
   if(!HQ_BASE) return Promise.resolve(null);
-  if(hqCache.has(d.postUrl)) return hqCache.get(d.postUrl);
+  const cacheKey = getHQCacheKey(d);
+  if(hqCache.has(cacheKey)) return hqCache.get(cacheKey);
   const id = (d.postUrl.match(/status\/(\d+)/)||[])[1];
   const mid = (d.videoUrl.match(/(?:amplify_video|ext_tw_video)\/(\d+)\//)||[])[1] || '';
-  const p = !id ? Promise.resolve(null) :
-    fetch(`${HQ_BASE}?hq=${id}&m=${mid}`).then(r=>r.json()).then(j=>j.url?j:null).catch(()=>null);
-  hqCache.set(d.postUrl, p);
+  const p = !id || !mid ? Promise.resolve(null) :
+    fetch(`${HQ_BASE}?hq=${id}&m=${mid}`).then(r=>r.ok?r.json():null).then(j=>{
+      if(!j?.url) return null;
+      return isHQMediaMatch(d.videoUrl,j.url) ? j : null;
+    }).catch(()=>null);
+  hqCache.set(cacheKey, p);
   return p;
 }
 const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
