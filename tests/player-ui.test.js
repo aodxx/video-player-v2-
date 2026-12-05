@@ -61,7 +61,7 @@ test('fullscreen transitions cannot be started again before the previous request
 
 test('opens the original source before resolving HQ and preserves playback when upgrading', () => {
   const openAt = app.slice(app.indexOf('function openAt('), app.indexOf('function updateDetails('));
-  assert.ok(openAt.indexOf('startPlay(d.videoUrl);') < openAt.indexOf('withTimeout(resolveHQ(d),2500)'),
+  assert.ok(openAt.indexOf('startPlay(d.videoUrl);') < openAt.indexOf('applyHQWhenReady(resolveHQ(d)'),
     'the original source should start before the HQ lookup');
   assert.match(openAt, /const position=Number\.isFinite\(player\.currentTime\)/,
     'capture the current playback position before changing sources');
@@ -69,4 +69,15 @@ test('opens the original source before resolving HQ and preserves playback when 
     'preserve whether playback was active before changing sources');
   assert.match(openAt, /reloadPlayerAt\(h\.url,position,token,shouldResume\)/,
     'restore playback state after the HQ source is ready');
+});
+
+test('late HQ lookup results can upgrade the active clip instead of expiring after a fixed wait', () => {
+  const openAt = app.slice(app.indexOf('function openAt('), app.indexOf('function updateDetails('));
+  const applyQuality = app.slice(app.indexOf('function applyQualityMode('), app.indexOf('function retryCurrent('));
+  assert.match(openAt, /applyHQWhenReady\(resolveHQ\(d\)/,
+    'initial playback must continue observing the HQ lookup until it settles');
+  assert.match(applyQuality, /applyHQWhenReady\(resolveHQ\(d\)/,
+    'manual quality changes must also observe a slow HQ lookup');
+  assert.doesNotMatch(openAt + applyQuality, /withTimeout\(resolveHQ/,
+    'a fixed timeout must not discard a valid HQ result');
 });

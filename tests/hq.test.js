@@ -45,3 +45,54 @@ test('HQ result is accepted only when its media ID exactly matches the original 
 test('HQ result is rejected when media identity cannot be established', () => {
   assert.equal(isHQMediaMatch('https://video.twimg.com/clip.mp4', 'https://video.twimg.com/other.mp4'), false);
 });
+
+test('highest-resolution HQ variant wins over a lower-resolution variant with higher bitrate', async () => {
+  const hq = await import('../src/hq.js');
+  assert.equal(typeof hq.selectHighestResolutionVariant, 'function');
+  const result = hq.selectHighestResolutionVariant({
+    variants: [
+      { url: 'https://video.twimg.com/amplify_video/111111/vid/avc1/640x360/low.mp4', width: 640, height: 360, bitrate: 900000 },
+      { url: 'https://video.twimg.com/amplify_video/111111/vid/avc1/1920x1080/high.mp4', width: 1920, height: 1080, bitrate: 300000 }
+    ]
+  }, 'https://video.twimg.com/amplify_video/111111/vid/avc1/320x180/original.mp4');
+  assert.equal(result.url, 'https://video.twimg.com/amplify_video/111111/vid/avc1/1920x1080/high.mp4');
+});
+
+test('client accepts the legacy single-variant Worker response during staggered deployment', async () => {
+  const hq = await import('../src/hq.js');
+  const result = hq.selectHighestResolutionVariant({
+    url: 'https://video.twimg.com/amplify_video/111111/vid/avc1/1280x720/legacy.mp4',
+    width: 1280,
+    height: 720
+  }, 'https://video.twimg.com/amplify_video/111111/vid/avc1/320x180/original.mp4');
+  assert.equal(result.url, 'https://video.twimg.com/amplify_video/111111/vid/avc1/1280x720/legacy.mp4');
+});
+
+test('HQ lookup completion is delivered after a slow lookup while the same clip remains active', async () => {
+  const hq = await import('../src/hq.js');
+  assert.equal(typeof hq.applyHQWhenReady, 'function');
+  let resolveLookup;
+  const lookup = new Promise(resolve => { resolveLookup = resolve; });
+  let active = true;
+  let applied = null;
+  const pending = hq.applyHQWhenReady(lookup, () => active, value => { applied = value; });
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(applied, null);
+  resolveLookup({ url: 'hq.mp4' });
+  assert.equal(await pending, true);
+  assert.deepEqual(applied, { url: 'hq.mp4' });
+});
+
+test('a late HQ result is ignored after the active clip changes', async () => {
+  const hq = await import('../src/hq.js');
+  assert.equal(typeof hq.applyHQWhenReady, 'function');
+  let resolveLookup;
+  const lookup = new Promise(resolve => { resolveLookup = resolve; });
+  let active = true;
+  let applied = false;
+  const pending = hq.applyHQWhenReady(lookup, () => active, () => { applied = true; });
+  active = false;
+  resolveLookup({ url: 'hq.mp4' });
+  assert.equal(await pending, false);
+  assert.equal(applied, false);
+});

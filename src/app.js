@@ -3,7 +3,7 @@ import { getAccountArtwork, getAccountAvatar } from './account-art.js';
 import { countFavoritesForSource, isFavoriteForSource, loadFavoritesBySource, serializeFavoritesBySource, toggleFavoriteForSource } from './favorites.js';
 import { createPlayerHistoryController } from './player-history.js';
 import { shouldIgnorePlayerShortcut } from './keyboard.js';
-import { getHQCacheKey, isHQMediaMatch } from './hq.js';
+import { applyHQWhenReady, getHQCacheKey, selectHighestResolutionVariant } from './hq.js';
 
 /* ถ้าเปิดจาก GitHub Pages แล้ววิดีโอยัง 403 ให้ตั้งค่า เช่น
    const PROXY_PREFIX = 'https://your-worker.workers.dev/?url=';  */
@@ -91,13 +91,12 @@ function resolveHQ(d){
   const mid = (d.videoUrl.match(/(?:amplify_video|ext_tw_video)\/(\d+)\//)||[])[1] || '';
   const p = !id || !mid ? Promise.resolve(null) :
     fetch(`${HQ_BASE}?hq=${id}&m=${mid}`).then(r=>r.ok?r.json():null).then(j=>{
-      if(!j?.url) return null;
-      return isHQMediaMatch(d.videoUrl,j.url) ? j : null;
+      if(!j) return null;
+      return selectHighestResolutionVariant(j,d.videoUrl);
     }).catch(()=>null);
   hqCache.set(cacheKey, p);
   return p;
 }
-const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 let bufferWatchdog=0;
 function showBufferStatus(message='กำลังโหลดวิดีโอ…'){
   bufferStatus.textContent=message;
@@ -393,8 +392,8 @@ function openAt(i,fromUser,fromHistory=false){
   const mode = qualityEl.value;
   startPlay(d.videoUrl);
   if(mode!=='original' && HQ_BASE){
-    withTimeout(resolveHQ(d),2500).then(h=>{
-      if(token!==openToken || !shouldUseResolvedHQ(mode,h,d.videoUrl)) return;
+    applyHQWhenReady(resolveHQ(d),()=>token===openToken,h=>{
+      if(!shouldUseResolvedHQ(mode,h,d.videoUrl)) return;
       const position=Number.isFinite(player.currentTime)?player.currentTime:0;
       const shouldResume=!player.paused&&!player.ended;
       d._usingHQ=true; d._hqUrl=h.url; d._res=h.height?h.height+'p':resolutionLabel(h.url);
@@ -430,17 +429,15 @@ function applyQualityMode(){
   const shouldResume=()=>!player.paused;
   const mode=qualityEl.value;
   clearBufferStatus(); errorBox.classList.remove('active');
-  d._usingHQ=false; d._hqUrl=''; d._res=''; d._hqFailed=false; d._stallRetries=0; d._networkRetries=0;
   const useOriginal=()=>{
     if(token!==openToken) return;
-    d._usingHQ=false; d._hqUrl=''; d._res=resolutionLabel(d.videoUrl);
+    d._usingHQ=false; d._hqUrl=''; d._res=resolutionLabel(d.videoUrl); d._hqFailed=false; d._stallRetries=0; d._networkRetries=0;
     updateDetails(d); reloadPlayerAt(d.videoUrl,playbackPosition(),token,shouldResume());
   };
   if(mode==='original' || !HQ_BASE){useOriginal();return;}
-  showBufferStatus('กำลังเปลี่ยนคุณภาพวิดีโอ…');
-  withTimeout(resolveHQ(d),2500).then(h=>{
-    if(token!==openToken) return;
+  applyHQWhenReady(resolveHQ(d),()=>token===openToken,h=>{
     if(h && (mode==='max' || pixels(h.url)>pixels(d.videoUrl))){
+      d._hqFailed=false; d._stallRetries=0; d._networkRetries=0;
       d._usingHQ=true; d._hqUrl=h.url; d._res=h.height?h.height+'p':resolutionLabel(h.url);
       updateDetails(d); reloadPlayerAt(h.url,playbackPosition(),token,shouldResume());
     } else useOriginal();
