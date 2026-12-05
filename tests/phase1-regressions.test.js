@@ -48,3 +48,9 @@ test('iOS fullscreen fallback is available and native video fullscreen controls 
   assert.doesNotMatch(html, /controlslist="[^"]*nofullscreen/);
   assert.match(app, /webkitEnterFullscreen/);
 });
+
+test('HQ lookup cache key includes media identity instead of using only the post URL', () => {
+  assert.match(app, /hqCache\.has\(cacheKey\)/);
+  assert.match(app, /hqCache\.set\(cacheKey,/);
+  assert.doesNotMatch(app, /hqCache\.has\(d\.postUrl\)/);
+});

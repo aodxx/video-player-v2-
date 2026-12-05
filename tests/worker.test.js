@@ -55,3 +55,76 @@ test('stops redirect loops after a bounded number of hops', async () => {
   });
   assert.ok(calls <= 4);
 });
+
+const mediaList = (mediaId, variants) => ({
+  video_info: {
+    variants: variants.map(({ path, bitrate }) => ({
+      content_type: 'video/mp4',
+      url: `https://video.twimg.com/ext_tw_video/${mediaId}/pu/vid/${path}.mp4`,
+      bitrate
+    }))
+  }
+});
+
+test('HQ resolver selects the list matching the requested media ID, not the first post media', async () => {
+  const payload = {
+    mediaDetails: [mediaList('111111', [{ path: '320x180/first-low', bitrate: 100 }])],
+    quoted_tweet: {
+      mediaDetails: [mediaList('222222', [
+        { path: '640x360/target-low', bitrate: 300 },
+        { path: '1280x720/target-high', bitrate: 900 }
+      ])]
+    }
+  };
+
+  await withFetch(async () => new Response(JSON.stringify(payload), { status: 200 }), async () => {
+    const response = await worker.fetch(request('/?hq=123456789012345&m=222222'));
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.match(result.url, /ext_tw_video\/222222\/.*1280x720\/target-high\.mp4$/);
+  });
+});
+
+test('HQ resolver returns not found when a requested media ID does not match any list', async () => {
+  const payload = {
+    mediaDetails: [mediaList('111111', [{ path: '320x180/first', bitrate: 100 }])],
+    quoted_tweet: {
+      mediaDetails: [mediaList('222222', [{ path: '1280x720/quoted', bitrate: 900 }])]
+    }
+  };
+
+  await withFetch(async () => new Response(JSON.stringify(payload), { status: 200 }), async () => {
+    const response = await worker.fetch(request('/?hq=123456789012345&m=999999'));
+    assert.equal(response.status, 404);
+  });
+});
+
+test('HQ resolver matches the complete media ID path segment, not a numeric substring', async () => {
+  const payload = {
+    mediaDetails: [
+      mediaList('2111111', [{ path: '1280x720/wrong-prefix-match', bitrate: 900 }]),
+      mediaList('111111', [{ path: '640x360/exact-match', bitrate: 300 }])
+    ]
+  };
+
+  await withFetch(async () => new Response(JSON.stringify(payload), { status: 200 }), async () => {
+    const response = await worker.fetch(request('/?hq=123456789012345&m=111111'));
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.match(result.url, /ext_tw_video\/111111\/.*exact-match\.mp4$/);
+  });
+});
+
+test('HQ resolver refuses an ambiguous multi-media post when no media ID is provided', async () => {
+  const payload = {
+    mediaDetails: [mediaList('111111', [{ path: '320x180/first', bitrate: 100 }])],
+    quoted_tweet: {
+      mediaDetails: [mediaList('222222', [{ path: '1280x720/quoted', bitrate: 900 }])]
+    }
+  };
+
+  await withFetch(async () => new Response(JSON.stringify(payload), { status: 200 }), async () => {
+    const response = await worker.fetch(request('/?hq=123456789012345'));
+    assert.equal(response.status, 404);
+  });
+});
