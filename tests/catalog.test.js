@@ -479,3 +479,19 @@ test('parses the Secretclip source code and summarizes its account label', () =>
   assert.equal(video?.sourceLabel, '@Secretclip_');
   assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@Secretclip_');
 });
+
+test('parses the CyndiFerguson61 and augustolozano01 source codes and account labels', () => {
+  const videos = parseRawData([
+    'CF|2026-12-11 08:32|https://x.com/CyndiFerguson61/status/2131295020292706391|https://video.twimg.com/cyndi.mp4|https://pbs.twimg.com/cyndi.jpg|136|12711|sample',
+    'AZ|2026-12-11 08:32|https://x.com/augustolozano01/status/2131294359752753333|https://video.twimg.com/augusto.mp4|https://pbs.twimg.com/augusto.jpg|578|20473|sample'
+  ].join('\n'));
+
+  assert.deepEqual(videos.map(({ source, sourceLabel }) => ({ source, sourceLabel })), [
+    { source: 'ไปให้สุดดดดด.', sourceLabel: '@CyndiFerguson61' },
+    { source: 'เส้นดาย (แลกรี)', sourceLabel: '@augustolozano01' }
+  ]);
+  assert.deepEqual(catalog.summarizeSources(videos).map(({ accountLabel, count }) => ({ accountLabel, count })), [
+    { accountLabel: '@CyndiFerguson61', count: 1 },
+    { accountLabel: '@augustolozano01', count: 1 }
+  ]);
+});
