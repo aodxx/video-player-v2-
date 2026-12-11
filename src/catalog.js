@@ -48,7 +48,9 @@ const SOURCES = Object.freeze({
   JY: ['Juli_Yvonne', '@Juli_Yvonne'],
   KJ: ['kimujilrsu', '@kimujilrsu'],
   NN: ['naraknaka69', '@naraknaka69'],
-  PF: ['PFun6969', '@PFun6969']
+  PF: ['PFun6969', '@PFun6969'],
+  CF: ['ไปให้สุดดดดด.', '@CyndiFerguson61'],
+  AZ: ['เส้นดาย (แลกรี)', '@augustolozano01']
 });
 
 const ACCOUNT_LABELS = Object.freeze({
@@ -90,7 +92,9 @@ const ACCOUNT_LABELS = Object.freeze({
   Juli_Yvonne: '@Juli_Yvonne',
   kimujilrsu: '@kimujilrsu',
   naraknaka69: '@naraknaka69',
-  PFun6969: '@PFun6969'
+  PFun6969: '@PFun6969',
+  'ไปให้สุดดดดด.': '@CyndiFerguson61',
+  'เส้นดาย (แลกรี)': '@augustolozano01'
 });
 
 function isHttpsHost(value, host) {

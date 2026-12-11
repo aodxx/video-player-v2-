@@ -36,7 +36,9 @@ export const ACCOUNT_ARTWORK = Object.freeze({
   Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg',
   bbmty030396: 'src/assets/accounts/bbmty030396.jpg',
   zswke088: 'src/assets/accounts/zswke088.jpg',
-  Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg'
+  Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg',
+  'ไปให้สุดดดดด.': 'src/assets/accounts/cyndi-ferguson.jpg',
+  'เส้นดาย (แลกรี)': 'src/assets/accounts/augusto-lozano.jpg'
 });
 
 export const ACCOUNT_AVATARS = Object.freeze({
@@ -49,7 +51,9 @@ export const ACCOUNT_AVATARS = Object.freeze({
   Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg',
   bbmty030396: 'src/assets/accounts/bbmty030396.jpg',
   zswke088: 'src/assets/accounts/zswke088.jpg',
-  Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg'
+  Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg',
+  'ไปให้สุดดดดด.': 'src/assets/accounts/cyndi-ferguson.jpg',
+  'เส้นดาย (แลกรี)': 'src/assets/accounts/augusto-lozano.jpg'
 });
 
 export function getAccountAvatar(source) {
