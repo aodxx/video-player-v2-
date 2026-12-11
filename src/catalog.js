@@ -40,7 +40,9 @@ const SOURCES = Object.freeze({
   MS: ['MdSarfa54717106', '@MdSarfa54717106'],
   CY: ['Cudphakyes', '@Cudphakyes'],
   YX: ['Yxdkamkhun', '@Yxdkamkhun'],
-  TS: ['ThaiOnlySejz', '@ThaiOnlySejz']
+  TS: ['ThaiOnlySejz', '@ThaiOnlySejz'],
+  SC: ['คลิปลับๆ', '@Secretclip_'],
+  CO: ['Earn_nutcha', '@cocleiyc']
 });
 
 const ACCOUNT_LABELS = Object.freeze({
