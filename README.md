@@ -7,6 +7,7 @@
 - ทุกคน: อ่าน [CONTRIBUTING.md](CONTRIBUTING.md) ก่อนเริ่มงาน
 - AI agents: อ่าน [AGENTS.md](AGENTS.md) ซึ่งสรุปข้อกำหนดเฉพาะของ repository
 - Pull request: ใช้ [เทมเพลต PR](.github/pull_request_template.md)
+- แผนปรับปรุงระบบเล่นวิดีโอและสถานะงาน: [Roadmap](docs/video-player-roadmap.md)
 
 ## Playlist
 
