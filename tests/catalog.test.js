@@ -433,6 +433,25 @@ test('parses the cocleiyc source code and summarizes its account label', () => {
   assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@cocleiyc');
 });
 
+test('parses the three new X source codes and summarizes their account labels', () => {
+  const videos = parseRawData([
+    'BM|2026-12-01|https://x.com/bbmty030396/status/11111|https://video.twimg.com/bbm.mp4||45|100|fixture',
+    'ZW|2026-12-01|https://x.com/zswke088/status/22222|https://video.twimg.com/zw.mp4||46|200|fixture',
+    'JY|2026-12-01|https://x.com/Juli_Yvonne/status/33333|https://video.twimg.com/jy.mp4||47|300|fixture'
+  ].join('\n'));
+
+  assert.deepEqual(videos.map(({ source, sourceLabel }) => ({ source, sourceLabel })), [
+    { source: 'bbmty030396', sourceLabel: '@bbmty030396' },
+    { source: 'zswke088', sourceLabel: '@zswke088' },
+    { source: 'Juli_Yvonne', sourceLabel: '@Juli_Yvonne' }
+  ]);
+  assert.deepEqual(catalog.summarizeSources(videos).map(({ source, accountLabel, count }) => ({ source, accountLabel, count })), [
+    { source: 'bbmty030396', accountLabel: '@bbmty030396', count: 1 },
+    { source: 'zswke088', accountLabel: '@zswke088', count: 1 },
+    { source: 'Juli_Yvonne', accountLabel: '@Juli_Yvonne', count: 1 }
+  ]);
+});
+
 test('parses the Secretclip source code and summarizes its account label', () => {
   const [video] = parseRawData('SC|2026-11-30|https://x.com/Secretclip_/status/12345|https://video.twimg.com/sample.mp4||12|34|fixture');
 

@@ -39,12 +39,15 @@ const expectedArtwork = {
   MJN96744: 'src/assets/accounts/mjn96744.jpg',
   LuangKhoNom: 'src/assets/accounts/luang-kho-nom.jpg',
   Cudphakyes: 'src/assets/accounts/cudphakyes.jpg',
-  Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg'
+  Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg',
+  bbmty030396: 'src/assets/accounts/bbmty030396.jpg',
+  zswke088: 'src/assets/accounts/zswke088.jpg',
+  Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg'
 };
 
 test('maps configured account artwork to distinct local assets', async () => {
   assert.deepEqual(ACCOUNT_ARTWORK, expectedArtwork);
-  assert.equal(new Set(Object.values(ACCOUNT_ARTWORK)).size, 35);
+  assert.equal(new Set(Object.values(ACCOUNT_ARTWORK)).size, 38);
   for (const [source, path] of Object.entries(expectedArtwork)) {
     assert.equal(getAccountArtwork(source), path);
     await access(new URL(`../${path}`, import.meta.url));
@@ -62,7 +65,10 @@ test('maps profile avatars and omits a separate avatar overlay when the avatar i
     'ตัวอิสระ👅👅👅': 'src/assets/accounts/phisanu69libero-avatar.webp',
     'ไปกันใหญ่': 'src/assets/accounts/akinolasekinat3.webp',
     MJN96744: 'src/assets/accounts/mjn96744.jpg',
-    Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg'
+    Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg',
+    bbmty030396: 'src/assets/accounts/bbmty030396.jpg',
+    zswke088: 'src/assets/accounts/zswke088.jpg',
+    Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg'
   };
   assert.deepEqual(accountArt.ACCOUNT_AVATARS, expectedAvatars);
   for (const [source, path] of Object.entries(expectedAvatars)) {

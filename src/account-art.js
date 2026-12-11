@@ -33,7 +33,10 @@ export const ACCOUNT_ARTWORK = Object.freeze({
   MJN96744: 'src/assets/accounts/mjn96744.jpg',
   LuangKhoNom: 'src/assets/accounts/luang-kho-nom.jpg',
   Cudphakyes: 'src/assets/accounts/cudphakyes.jpg',
-  Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg'
+  Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg',
+  bbmty030396: 'src/assets/accounts/bbmty030396.jpg',
+  zswke088: 'src/assets/accounts/zswke088.jpg',
+  Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg'
 });
 
 export const ACCOUNT_AVATARS = Object.freeze({
@@ -43,7 +46,10 @@ export const ACCOUNT_AVATARS = Object.freeze({
   'ตัวอิสระ👅👅👅': 'src/assets/accounts/phisanu69libero-avatar.webp',
   'ไปกันใหญ่': 'src/assets/accounts/akinolasekinat3.webp',
   MJN96744: 'src/assets/accounts/mjn96744.jpg',
-  Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg'
+  Yxdkamkhun: 'src/assets/accounts/yxdkamkhun.jpg',
+  bbmty030396: 'src/assets/accounts/bbmty030396.jpg',
+  zswke088: 'src/assets/accounts/zswke088.jpg',
+  Juli_Yvonne: 'src/assets/accounts/juli-yvonne.jpg'
 });
 
 export function getAccountAvatar(source) {
