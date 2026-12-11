@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Added source filters for @kimujilrsu, @naraknaka69, and @PFun6969 with 256 new unique MP4 URLs, including reposted videos.
 - Added source filters for @bbmty030396, @zswke088, and @Juli_Yvonne with 220 new unique video URLs and local profile artwork.
 - Added the @ThaiOnlySejz source filter and 77 new unique MP4 URLs with verified X post links, thumbnails, timestamps, durations, view counts, and post text; reposts are included.
 - Added the @Saemleem, @phisanu69Libero, and @akinolasekinat3 source filters and 366 new unique MP4 URLs with verified X post links, thumbnails, timestamps, durations, view counts, and post text; reposts are included.
@@ -11,6 +12,7 @@
 - Prevented the HQ resolver and player cache from selecting or reusing a different clip when a post contains multiple videos or the requested media ID does not match.
 
 ### Notes
+- The approved Apify timeline datasets contained 258 posts (5 for @kimujilrsu, 243 for @naraknaka69, and 10 for @PFun6969), yielding 268 MP4 media candidates. After the 30-day window and deduplication against the catalogue and within this batch, 256 unique URLs were added (241 @naraknaka69, 5 @kimujilrsu, and 10 @PFun6969; 73 are repost appearances). The returned posts span 2026-11-12 through 2026-12-11 18:55 UTC. Original profile image URLs were returned for all three accounts, but local image assets have not yet been added.
 - The approved Apify fetch added 91 videos for @bbmty030396, 52 for @zswke088, and 77 for @Juli_Yvonne after excluding 32 duplicate video URLs already in the catalogue. The three 400×400 profile photos are stored as local JPEG assets. Estimated total Apify spend was $0.04860.
 - The approved Apify run reported 637 billable results and 609 video-post dataset entries (536 reposts and 73 original posts). The dataset contained 505 unique MP4 URLs; 428 already existed and 104 repeated media appearances were deduplicated, leaving 77 new URLs (66 repost entries and 11 original posts). The run cost was $0.09555 at $0.00015 per billable result. Returned posts covered 2026-10-20 19:14 UTC through 2026-11-27 17:00 UTC.
 - The approved replacement scrape returned 840 timeline posts (188 @Saemleem, 202 @phisanu69Libero, and 450 @akinolasekinat3; 516 posts were reposts). There were 549 unique post-level MP4 candidates after nested-media deduplication; 99 URLs already existed and 83 more repeated across posts, leaving 367 new URLs (315 from reposts and 52 from original posts). One MP4 and all alternate MP4 renditions returned HTTP 403, so that unavailable URL was excluded and 366 rows remain (314 repost entries and 52 original posts). The replacement run cost $0.126. Including the earlier 784-result run whose dataset became unavailable ($0.1176), total estimated spend for this task is $0.2436 at $0.00015 per result, below the $0.45 cap.

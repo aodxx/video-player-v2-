@@ -5,6 +5,26 @@ import * as catalog from '../src/catalog.js';
 
 const { parseRawData, filterVideos } = catalog;
 
+test('parses the three newly imported X source codes and account labels', () => {
+  const rows = [
+    'KJ|2026-12-11 18:55|https://x.com/kimujilrsu/status/2130000000000000001|https://video.twimg.com/kj.mp4||40|924|sample',
+    'NN|2026-12-11 18:55|https://x.com/naraknaka69/status/2130000000000000002|https://video.twimg.com/nn.mp4||40|925|sample',
+    'PF|2026-12-11 18:55|https://x.com/PFun6969/status/2130000000000000003|https://video.twimg.com/pf.mp4||40|926|sample'
+  ].join('\n');
+  const videos = parseRawData(rows);
+
+  assert.deepEqual(videos.map(({ source, sourceLabel }) => [source, sourceLabel]), [
+    ['kimujilrsu', '@kimujilrsu'],
+    ['naraknaka69', '@naraknaka69'],
+    ['PFun6969', '@PFun6969']
+  ]);
+  assert.deepEqual(catalog.summarizeSources(videos).map(({ accountLabel, count }) => [accountLabel, count]), [
+    ['@kimujilrsu', 1],
+    ['@naraknaka69', 1],
+    ['@PFun6969', 1]
+  ]);
+});
+
 test('parses pipe-delimited rows and preserves text containing pipes', () => {
   const [video] = parseRawData('SO|2026-11-06 9:06|https://x.com/a/status/12345|https://video.twimg.com/a.mp4|https://pbs.twimg.com/a.jpg|23|42|hello|world');
   assert.equal(video.source, 'SoMay');
