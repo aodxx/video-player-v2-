@@ -423,3 +423,20 @@ test('existing duplicate Ginan clips retain their supplied thumbnail URLs', () =
     assert.ok(video.thumbnailUrl.includes(`/${mediaId}/`) || video.thumbnailUrl.includes(`amplify_video_thumb/${mediaId}/`));
   }
 });
+
+test('parses the cocleiyc source code and summarizes its account label', () => {
+  const videos = parseRawData('CO|2026-11-11|https://x.com/cocleiyc/status/12345|https://video.twimg.com/sample.mp4||12|34|fixture');
+  assert.equal(videos.length, 1);
+  const [video] = videos;
+  assert.equal(video.source, 'Earn_nutcha');
+  assert.equal(video.sourceLabel, '@cocleiyc');
+  assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@cocleiyc');
+});
+
+test('parses the Secretclip source code and summarizes its account label', () => {
+  const [video] = parseRawData('SC|2026-11-30|https://x.com/Secretclip_/status/12345|https://video.twimg.com/sample.mp4||12|34|fixture');
+
+  assert.equal(video?.source, 'คลิปลับๆ');
+  assert.equal(video?.sourceLabel, '@Secretclip_');
+  assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@Secretclip_');
+});
