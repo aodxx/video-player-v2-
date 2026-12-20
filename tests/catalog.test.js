@@ -495,3 +495,11 @@ test('parses the CyndiFerguson61 and augustolozano01 source codes and account la
     { accountLabel: '@augustolozano01', count: 1 }
   ]);
 });
+
+test('parses the p_ethp22rincc source code and account label', () => {
+  const [video] = parseRawData('PE|2026-12-20|https://x.com/p_ethp22rincc/status/2134702221061464105|https://video.twimg.com/amplify_video/2134701953607467008/vid/avc1/406x720/OCM9TIXCCgKBaoll.mp4?tag=29|https://pbs.twimg.com/amplify_video_thumb/2134701953607467008/img/KFEs0R0v71vzLsYV.jpg|1234|5501|fixture');
+
+  assert.equal(video?.source, 'p_ethp22rincc');
+  assert.equal(video?.sourceLabel, '@p_ethp22rincc');
+  assert.equal(catalog.summarizeSources([video])[0]?.accountLabel, '@p_ethp22rincc');
+});
