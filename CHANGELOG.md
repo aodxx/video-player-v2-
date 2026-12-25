@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Added the @p_ethp22rincc account filter and 204 new unique MP4 URLs, including 134 repost appearances and 70 original-post appearances, with verified post links, thumbnails, dates, durations, views, and post text.
 - Added 253 unique @LuangKhoNom videos (194 reposted entries and 59 original posts) from the public X timeline, with verified post links, MP4s, thumbnails, dates, durations, views, and post text.
 - Added the @CyndiFerguson61 and @augustolozano01 source filters with 223 new unique video URLs, including 97 repost entries, and local profile artwork.
 - Added source filters for @kimujilrsu, @naraknaka69, and @PFun6969 with 256 new unique MP4 URLs, including reposted videos.
@@ -14,6 +15,7 @@
 - Prevented the HQ resolver and player cache from selecting or reusing a different clip when a post contains multiple videos or the requested media ID does not match.
 
 ### Notes
+- The approved Apify profile-timeline attempts returned the same 212 unique posts (141 reposts and 71 original posts) dated 2026-06-21 through 2026-12-20. Both runs ended partial because Xquik reported one busy target; source exhaustion was not confirmed. The dataset had 216 video rows; one VIDEO_URL repeated within the batch and 11 unique URLs already existed in the catalogue, leaving 204 new unique URLs (134 repost appearances and 70 original-post appearances). The two runs charged 212 results each at $0.00015, for an estimated $0.06360 total under the approved $0.15 cap.
 - The approved Apify profile-timeline scrape returned 269 video results for 2026-12-03 through 2026-12-20 and reported source exhaustion. Sixteen VIDEO_URLs already existed in the catalogue and were excluded, leaving 253 new unique URLs. The scrape returned 194 reposts and 59 original posts and cost $0.04035 under the approved $0.15 cap.
 - The approved 60-day Apify timeline dataset contained 287 posts (89 for @CyndiFerguson61 and 198 for @augustolozano01); 224 new candidate appearances remained after comparison with the existing catalogue. One MP4 URL appeared twice as an Augusto repost, leaving 223 unique URLs: 84 for Cyndi (51 original, 33 reposts) and 139 for Augusto (75 original, 64 reposts). Added records span 2026-10-13 through 2026-12-11 UTC. Both 400×400 profile photos were saved as local JPEG assets. The scrape was run under the approved USD 1.00 cap; the exact charge is not available in this task record.
 - The approved Apify timeline datasets contained 258 posts (5 for @kimujilrsu, 243 for @naraknaka69, and 10 for @PFun6969), yielding 268 MP4 media candidates. After the 30-day window and deduplication against the catalogue and within this batch, 256 unique URLs were added (241 @naraknaka69, 5 @kimujilrsu, and 10 @PFun6969; 73 are repost appearances). The returned posts span 2026-11-12 through 2026-12-11 18:55 UTC. Original profile image URLs were returned for all three accounts, but local image assets have not yet been added.
